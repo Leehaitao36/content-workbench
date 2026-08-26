@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自媒体运营工作台 v3.0</title>
+<style>
+:root {
+  --bg:#F7F8FC; --bg2:#fff; --ink:#1A1B2E; --muted:#6B6F8D;
+  --rule:#E5E7F0; --accent:#6C5CE7; --accent2:#FF6B6B; --accent3:#22C55E;
+  --accent-light:rgba(108,92,231,.08); --accent2-light:rgba(255,107,107,.08);
+  --accent3-light:rgba(34,197,94,.08);
+  --gradient:linear-gradient(135deg,#6C5CE7,#8B7CFE);
+  --shadow:0 2px 12px rgba(108,92,231,.08); --shadow-lg:0 8px 32px rgba(108,92,231,.12);
+  --radius:12px; --radius-sm:8px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'PingFang SC','Microsoft YaHei',system-ui,sans-serif;font-size:14px;line-height:1.6;color:var(--ink);background:var(--bg)}
+.app{display:flex;min-height:100vh}
+.sidebar{width:220px;flex-shrink:0;background:rgba(255,255,255,.8);backdrop-filter:blur(16px);border-right:1px solid var(--rule);padding:24px 16px;display:flex;flex-direction:column;gap:4px}
+.logo{font-size:18px;font-weight:700;color:var(--accent);margin-bottom:28px;display:flex;align-items:center;gap:8px}
+.logo .icon{width:32px;height:32px;background:var(--gradient);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;font-size:14px;color:var(--muted);cursor:pointer;transition:all .2s;font-weight:500}
+.nav-item:hover{background:var(--accent-light);color:var(--accent)}
+.nav-item.active{background:var(--gradient);color:#fff;font-weight:600}
+.nav-item .num{width:20px;height:20px;border-radius:5px;background:rgba(108,92,231,.1);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.nav-item.active .num{background:rgba(255,255,255,.25)}
+.nav-divider{height:1px;background:var(--rule);margin:12px 8px}
+.main{flex:1;padding:24px 32px;overflow-y:auto;max-height:100vh}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.topbar h1{font-size:22px;font-weight:700}
+.topbar .date{font-size:13px;color:var(--muted)}
+.actions{display:flex;gap:10px}
+.btn{padding:8px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--gradient);color:#fff;box-shadow:var(--shadow)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:var(--shadow-lg)}
+.btn-outline{background:#fff;border:1px solid var(--rule);color:var(--ink)}
+.btn-coral{background:var(--accent2);color:#fff}
+.btn-green{background:var(--accent3);color:#fff}
+.btn-sm{padding:5px 14px;font-size:12px;border-radius:6px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.card{background:#fff;border:1px solid var(--rule);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.card-title{font-size:15px;font-weight:700}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:#fff;border:1px solid var(--rule);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);cursor:pointer;transition:all .2s}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.stat-label{font-size:12px;color:var(--muted);margin-bottom:8px}
+.stat-value{font-size:28px;font-weight:700}
+.stat-trend{font-size:12px;margin-top:6px}
+.stat-trend.up{color:var(--accent3)}
+.stat-trend.warn{color:var(--accent2)}
+.stat-card.accent .stat-value{color:var(--accent)}
+.stat-card.coral .stat-value{color:var(--accent2)}
+.stat-card.green .stat-value{color:var(--accent3)}
+.cols{display:grid;gap:16px;margin-bottom:16px}
+.cols.two{grid-template-columns:1fr 1fr}
+.cols.wide-left{grid-template-columns:1.6fr 1fr}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.tag.purple{background:rgba(108,92,231,.12);color:var(--accent)}
+.tag.coral{background:rgba(255,107,107,.12);color:var(--accent2)}
+.tag.green{background:rgba(34,197,94,.12);color:var(--accent3)}
+.tag.grey{background:rgba(107,111,141,.12);color:var(--muted)}
+.review-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.review-item:last-child{border-bottom:none}
+.review-thumb{width:60px;height:80px;border-radius:8px;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--accent);font-weight:600;flex-shrink:0}
+.review-info{flex:1}
+.review-title{font-size:13px;font-weight:600;margin-bottom:4px}
+.review-meta{font-size:11px;color:var(--muted);margin-bottom:6px}
+.mat-dots{display:flex;gap:4px;margin-bottom:8px}
+.mat-dot{width:8px;height:8px;border-radius:50%}
+.mat-dot.ok{background:var(--accent3)}
+.mat-dot.miss{background:var(--rule);border:1px dashed var(--accent2)}
+.review-actions{display:flex;gap:6px;flex-wrap:wrap}
+.queue-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.queue-item:last-child{border-bottom:none}
+.queue-time{font-size:12px;font-weight:700;color:var(--accent);min-width:50px;background:var(--accent-light);padding:4px 8px;border-radius:6px;text-align:center}
+.queue-time.done{color:var(--accent3);background:var(--accent3-light)}
+.queue-platform{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff}
+.queue-platform.dy{background:var(--accent)}
+.queue-platform.xhs{background:var(--accent2)}
+.queue-platform.sph{background:var(--accent3)}
+.queue-title{flex:1;font-size:13px;font-weight:500}
+.queue-status{font-size:11px;padding:2px 8px;border-radius:4px;font-weight:600}
+.queue-status.done{background:var(--accent3-light);color:var(--accent3)}
+.queue-status.wait{background:rgba(107,111,141,.1);color:var(--muted)}
+.comment-item{padding:10px 0;border-bottom:1px solid var(--rule)}
+.comment-item:last-child{border-bottom:none}
+.comment-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.comment-user{font-size:12px;font-weight:600}
+.comment-time{font-size:11px;color:var(--muted)}
+.comment-text{font-size:13px;margin:4px 0}
+.comment-ai{background:var(--accent-light);padding:6px 10px;border-radius:6px;font-size:12px;color:var(--accent);margin-top:4px}
+.comment-actions{display:flex;gap:6px;margin-top:6px}
+.hot-alert{background:var(--accent2-light);border:1px solid rgba(255,107,107,.2);border-left:3px solid var(--accent2);border-radius:8px;padding:14px;margin-bottom:12px}
+.hot-alert.own{border-left-color:var(--accent3);background:var(--accent3-light)}
+.hot-alert-title{font-size:13px;font-weight:700;color:var(--accent2);display:flex;justify-content:space-between;align-items:center}
+.hot-alert.own .hot-alert-title{color:var(--accent3)}
+.hot-alert-content{font-size:13px;margin:6px 0}
+.hot-alert-meta{font-size:11px;color:var(--muted)}
+.hot-alert-actions{display:flex;gap:6px;margin-top:8px}
+.flywheel{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px;background:var(--accent3-light);border-radius:8px}
+.fw-step{display:flex;flex-direction:column;align-items:center;gap:4px}
+.fw-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+.fw-label{font-size:11px;font-weight:600;color:var(--muted)}
+.fw-arrow{color:var(--accent3);font-size:16px}
+.topic-item{background:#F7F8FC;padding:10px;border-radius:6px;margin-bottom:8px;cursor:pointer;transition:all .2s;display:flex;align-items:flex-start;gap:8px}
+.topic-item:hover{background:var(--accent-light)}
+.topic-item input[type=checkbox]{margin-top:4px;accent-color:var(--accent);flex-shrink:0}
+.topic-item .t-body{flex:1;min-width:0}
+.topic-item .t-title{font-size:13px;font-weight:600}
+.topic-item .t-meta{font-size:11px;color:var(--muted);margin-top:4px}
+.topic-item .t-actions{display:flex;gap:4px;margin-top:6px}
+.preview-modal .video-frame{background:linear-gradient(135deg,#1a1a2e,#16213e);border-radius:12px;aspect-ratio:9/16;max-height:500px;display:flex;flex-direction:column;justify-content:space-between;padding:16px;color:#fff;position:relative;overflow:hidden}
+.preview-modal .video-frame::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.1),transparent 50%);pointer-events:none}
+.preview-modal .pf-overlay{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.preview-modal .pf-bottom{position:absolute;bottom:12px;left:12px;right:12px}
+.preview-modal .pf-title{font-size:14px;font-weight:700;margin-bottom:6px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.preview-modal .pf-tags{display:flex;gap:4px;flex-wrap:wrap}
+.preview-modal .pf-tag{font-size:11px;background:rgba(255,255,255,.15);padding:2px 8px;border-radius:10px}
+.preview-modal .pf-side{position:absolute;right:10px;bottom:60px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.preview-modal .pf-side-icon{width:36px;height:36px;background:rgba(255,255,255,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px}
+.preview-modal .pf-side-num{font-size:10px;margin-top:2px;text-align:center}
+.preview-modal .script-edit{width:100%;min-height:200px;padding:12px;border:1px solid var(--rule);border-radius:8px;font-size:13px;line-height:1.8;resize:vertical;font-family:inherit}
+.preview-modal .modal-box{max-width:600px}
+.mat-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--rule)}
+.mat-item:last-child{border-bottom:none}
+.mat-status{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0}
+.mat-status.done{background:var(--accent3);color:#fff}
+.mat-status.wait{border:2px solid var(--rule)}
+.mat-text{flex:1;font-size:12px}
+.mat-text .mat-name{font-weight:600}
+.mat-text .mat-desc{color:var(--muted);font-size:11px}
+.progress-bar{height:6px;background:var(--rule);border-radius:3px;margin-top:8px;overflow:hidden}
+.progress-fill{height:100%;background:var(--gradient);border-radius:3px;transition:width .3s}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--rule)}
+.setting-row:last-child{border-bottom:none}
+.setting-label{font-size:14px;font-weight:500}
+.setting-input{padding:6px 12px;border:1px solid var(--rule);border-radius:6px;font-size:13px;width:200px}
+.kb-entry{padding:10px 0;border-bottom:1px solid var(--rule)}
+.kb-entry:last-child{border-bottom:none}
+.kb-entry .kb-title{font-size:13px;font-weight:600}
+.kb-entry .kb-content{font-size:12px;color:var(--muted);margin-top:4px;max-height:60px;overflow:hidden}
+.loading{text-align:center;padding:40px;color:var(--muted)}
+.toast{position:fixed;top:20px;right:20px;padding:12px 24px;border-radius:8px;font-size:13px;font-weight:600;z-index:9999;box-shadow:var(--shadow-lg);opacity:0;transition:opacity .3s}
+.toast.show{opacity:1}
+.toast.success{background:var(--accent3);color:#fff}
+.toast.error{background:var(--accent2);color:#fff}
+.section{display:none}
+.section.active{display:block}
+.tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:2px solid var(--rule)}
+.tab{padding:8px 20px;border-radius:8px 8px 0 0;cursor:pointer;font-weight:600;font-size:13px;color:var(--muted);transition:all .2s;background:transparent;border:none}
+.tab.active{background:var(--gradient);color:#fff}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.row-checkbox{display:flex;align-items:flex-start;gap:8px}
+.row-checkbox input[type=checkbox]{margin-top:4px;accent-color:var(--accent)}
+.detail-panel{background:var(--bg);border-radius:8px;padding:16px;margin:8px 0;border:1px solid var(--rule)}
+.detail-panel h4{font-size:14px;font-weight:700;margin-bottom:8px;color:var(--accent)}
+.detail-script{white-space:pre-wrap;font-size:13px;line-height:1.8;max-height:300px;overflow-y:auto;background:#fff;padding:12px;border-radius:6px;border:1px solid var(--rule);margin-bottom:12px}
+.detail-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+.mat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.mat-card{background:#fff;border:1px solid var(--rule);border-radius:8px;padding:12px;display:flex;flex-direction:column}
+.mat-card .mat-preview{width:100%;height:120px;background:var(--bg);border-radius:6px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;overflow:hidden}
+.mat-card .mat-preview video,.mat-card .mat-preview img{width:100%;height:100%;object-fit:cover;border-radius:6px}
+.mat-card .mat-name{font-size:12px;font-weight:600;margin-bottom:4px;word-break:break-all}
+.mat-card .mat-meta{font-size:11px;color:var(--muted);margin-bottom:8px}
+.mat-card .mat-actions{display:flex;gap:4px;margin-top:auto}
+.acc-item{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--rule);border-radius:8px;margin-bottom:8px}
+.acc-item .acc-info{flex:1}
+.acc-item .acc-name{font-size:13px;font-weight:600}
+.acc-item .acc-meta{font-size:11px;color:var(--muted)}
+.inline-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.inline-form input,.inline-form select{padding:6px 10px;border:1px solid var(--rule);border-radius:6px;font-size:13px}
+.inline-form input[type=file]{flex:1;min-width:200px}
+.video-preview{width:100%;max-height:400px;border-radius:8px;margin:8px 0}
+.img-preview{max-width:100%;max-height:300px;border-radius:8px;margin:8px 0}
+.compliance-box{padding:8px 12px;border-radius:6px;margin:8px 0;font-size:12px}
+.compliance-box.pass{background:var(--accent3-light);color:var(--accent3)}
+.compliance-box.fail{background:var(--accent2-light);color:var(--accent2)}
+.empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:13px}
+.empty .empty-icon{font-size:32px;margin-bottom:8px;opacity:.3}
+.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:9998;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal-box{background:#fff;border-radius:12px;padding:24px;max-width:480px;width:90%;max-height:80vh;overflow-y:auto}
+.modal-box h3{margin-bottom:16px}
+.modal-box .modal-list-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.modal-box .modal-list-item:last-child{border-bottom:none}
+.total-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.total-stat{text-align:center;padding:12px;background:var(--bg);border-radius:8px}
+.total-stat .ts-value{font-size:22px;font-weight:700;color:var(--accent)}
+.total-stat .ts-label{font-size:11px;color:var(--muted);margin-top:4px}
+@media(max-width:900px){.sidebar{display:none}.stat-row{grid-template-columns:repeat(2,1fr)}.cols.two,.cols.wide-left{grid-template-columns:1fr}.total-stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo"><div class="icon">M</div> MediaOps</div>
+    <div class="nav-item active" data-section="dashboard"><span class="num">H</span> 首页</div>
+    <div class="nav-item" data-section="create"><span class="num">1</span> 内容创作</div>
+    <div class="nav-item" data-section="publish"><span class="num">2</span> 一键发布</div>
+    <div class="nav-item" data-section="ops"><span class="num">3</span> 运营看板</div>
+    <div class="nav-item" data-section="materials"><span class="num">4</span> 素材中心</div>
+    <div class="nav-item" data-section="kb"><span class="num">5</span> 知识库</div>
+    <div class="nav-divider"></div>
+    <div class="nav-item" data-section="settings"><span class="num">S</span> 设置</div>
+    <div style="flex:1"></div>
+    <div class="nav-item" onclick="doLogout()" style="color:#e74c3c;cursor:pointer;margin-top:8px">
+      <span class="num" style="background:#fee;color:#e74c3c">↩</span> 退出登录
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- ========== 首页 ========== -->
+    <div class="section active" id="sec-dashboard">
+      <div class="topbar"><div><h1>工作台</h1><span class="date" id="today-date"></span></div>
+        <div class="actions"><button class="btn btn-outline btn-sm" onclick="loadDashboard()">刷新</button></div>
+      </div>
+      <div class="stat-row" id="stat-row"></div>
+      <div class="cols wide-left">
+        <div class="card">
+          <div class="card-header"><span class="card-title">AI 备选内容</span><span style="font-size:12px;color:var(--accent);cursor:pointer" onclick="showSection('create');switchTab('review')">查看 →</span></div>
+          <div id="dash-review"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">今日发布排期</span><span style="font-size:12px;color:var(--accent);cursor:pointer" onclick="showSection('publish')">查看 →</span></div>
+          <div id="dash-queue"></div>
+        </div>
+      </div>
+      <div class="cols two">
+        <div class="card">
+          <div class="card-header"><span class="card-title">待回复评论</span><span style="font-size:12px;color:var(--accent);cursor:pointer" onclick="showSection('ops')">运营看板 →</span></div>
+          <div id="dash-comments"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">爆款预警</span><span style="font-size:12px;color:var(--accent);cursor:pointer" onclick="showSection('create');switchTab('topics')">跟踪 →</span></div>
+          <div id="dash-alerts"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">飞轮状态</span><span id="fw-status" style="font-size:12px;color:var(--accent3)"></span></div>
+        <div class="flywheel">
+          <div class="fw-step"><div class="fw-icon" style="background:var(--accent)">KB</div><div class="fw-label">知识库</div></div>
+          <span class="fw-arrow">→</span>
+          <div class="fw-step"><div class="fw-icon" style="background:var(--gradient)">AI</div><div class="fw-label">自动生产</div></div>
+          <span class="fw-arrow">→</span>
+          <div class="fw-step"><div class="fw-icon" style="background:var(--accent3)">审</div><div class="fw-label">审核发布</div></div>
+          <span class="fw-arrow">→</span>
+          <div class="fw-step"><div class="fw-icon" style="background:var(--accent2)">数据</div><div class="fw-label">运营看板</div></div>
+          <span class="fw-arrow">→</span>
+          <div class="fw-step"><div class="fw-icon" style="background:var(--accent)">拆</div><div class="fw-label">拆解入库</div></div>
+          <span class="fw-arrow">↻</span>
+        </div>
+        <div id="fw-detail" style="text-align:center;font-size:12px;color:var(--muted);margin-top:12px"></div>
+      </div>
+    </div>
+
+    <!-- ========== 内容创作 ========== -->
+    <div class="section" id="sec-create">
+      <div class="topbar">
+        <div><h1>内容创作</h1><span class="date">选题 + 爆款跟踪 → 备选内容 → 发布</span></div>
+        <div class="actions"><button class="btn btn-primary btn-sm" onclick="autoProduce()">AI 自动生产</button></div>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="topics" onclick="switchTab('topics')">选题策划</button>
+        <button class="tab" data-tab="review" onclick="switchTab('review')">备选内容</button>
+      </div>
+      <!-- 选题策划：左选题 右爆款+对标 -->
+      <div class="tab-content active" id="tab-topics">
+        <div class="cols wide-left">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">今日选题推荐 <span style="font-size:11px;color:var(--muted);font-weight:400">（默认展示10条）</span></span>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-outline btn-sm" onclick="batchGenerate()">批量生成备选</button>
+                <button class="btn btn-outline btn-sm" onclick="batchRegenerateTopics()">重新生成</button>
+                <button class="btn btn-primary btn-sm" onclick="generateTopics()">+ 生成选题</button>
+              </div>
+            </div>
+            <div style="margin-bottom:8px;display:flex;align-items:center;gap:8px;font-size:12px">
+              <input type="checkbox" id="topic-select-all" onclick="toggleAllTopics(this.checked)"> <span style="color:var(--muted)">全选</span>
+              <span id="topic-selected-count" style="color:var(--accent);font-weight:600;margin-left:auto">已选 0 条</span>
+            </div>
+            <div id="topic-list"></div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">爆款视频跟踪</span><button class="btn btn-outline btn-sm" onclick="loadHotAlerts()">刷新</button></div>
+              <div id="hot-alert-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">对标账号</span><button class="btn btn-primary btn-sm" onclick="toggleCompForm()">添加</button></div>
+              <div class="inline-form" id="comp-form" style="display:none">
+                <select id="comp-platform" style="width:100px"><option value="douyin">抖音</option><option value="xiaohongshu">小红书</option></select>
+                <input type="text" id="comp-name" placeholder="账号名/链接" style="width:120px">
+                <input type="text" id="comp-nickname" placeholder="昵称" style="width:80px">
+                <button class="btn btn-primary btn-sm" onclick="addCompetitor()">添加</button>
+              </div>
+              <div id="competitor-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 备选内容 -->
+      <div class="tab-content" id="tab-review">
+        <div class="card">
+          <div class="card-header"><span class="card-title">备选内容列表</span>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-outline btn-sm" onclick="batchRegenerate()">批量重新生成</button>
+              <button class="btn btn-outline btn-sm" onclick="loadReview()">刷新</button>
+            </div>
+          </div>
+          <div id="review-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 一键发布 ========== -->
+    <div class="section" id="sec-publish">
+      <div class="topbar"><div><h1>一键发布</h1><span class="date">扫码绑定 + 多账号定时发布</span></div></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">账号管理</span></div>
+        <div class="inline-form">
+          <select id="acc-platform" style="width:100px" onchange="filterAccountsByPlatform()">
+            <option value="douyin">抖音</option>
+            <option value="xiaohongshu">小红书</option>
+            <option value="shipinhao">视频号</option>
+          </select>
+          <input type="text" id="acc-name" placeholder="账号名/手机号" style="width:160px">
+          <input type="text" id="acc-nickname" placeholder="昵称（选填）" style="width:120px">
+          <button class="btn btn-primary btn-sm" onclick="startBrowserLogin()">浏览器登录绑定</button>
+        </div>
+        <div id="account-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">发布队列</span></div>
+        <div id="publish-queue"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">已排期列表</span><button class="btn btn-outline btn-sm" onclick="loadSchedules()">刷新</button></div>
+        <div id="schedule-list"></div>
+      </div>
+    </div>
+
+    <!-- ========== 运营看板 ========== -->
+    <div class="section" id="sec-ops">
+      <div class="topbar"><div><h1>运营看板</h1><span class="date">真实数据 + 互动 + 私信 + 人工拆解</span></div>
+        <div style="display:flex;gap:8px">
+          <select id="fetch-platform" style="width:90px">
+            <option value="douyin">抖音</option>
+            <option value="xiaohongshu">小红书</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="fetchRealMetrics()">抓取真实数据</button>
+          <button class="btn btn-outline btn-sm" onclick="loadOps()">刷新</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">总数据统计</span></div>
+        <div class="total-stats" id="total-stats-row"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">内容数据明细</span></div>
+        <div id="metrics-list"></div>
+      </div>
+      <div class="cols two">
+        <div class="card">
+          <div class="card-header"><span class="card-title">待回复评论</span></div>
+          <div id="comments-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">待回复私信</span></div>
+          <div id="dm-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 素材中心 ========== -->
+    <div class="section" id="sec-materials">
+      <div class="topbar"><div><h1>素材中心</h1><span class="date">上传 / 管理 / 分配素材</span></div>
+        <button class="btn btn-outline btn-sm" onclick="loadMaterials()">刷新</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">上传素材</span></div>
+        <div class="inline-form">
+          <input type="file" id="upload-file" accept="video/*,image/*,audio/*">
+          <select id="upload-platform" style="width:100px"><option value="通用">通用</option><option value="douyin">抖音</option><option value="xiaohongshu">小红书</option></select>
+          <input type="text" id="upload-desc" placeholder="素材描述（选填）" style="width:200px">
+          <button class="btn btn-primary btn-sm" onclick="uploadLibraryMaterial()">上传</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">素材库</span>
+          <div style="display:flex;gap:8px">
+            <select id="mat-filter-type" onchange="loadMaterials()" style="padding:4px 8px;border:1px solid var(--rule);border-radius:6px;font-size:13px"><option value="">全部类型</option><option value="video">视频</option><option value="image">图片</option><option value="audio">音频</option></select>
+            <select id="mat-filter-platform" onchange="loadMaterials()" style="padding:4px 8px;border:1px solid var(--rule);border-radius:6px;font-size:13px"><option value="">全部平台</option><option value="douyin">抖音</option><option value="xiaohongshu">小红书</option></select>
+          </div>
+        </div>
+        <div id="material-grid"></div>
+      </div>
+    </div>
+
+    <!-- ========== 知识库 ========== -->
+    <div class="section" id="sec-kb">
+      <div class="topbar"><div><h1>知识库</h1><span class="date">飞轮大脑 — 支持 IMA / Obsidian 外接</span></div>
+        <div class="actions">
+          <button class="btn btn-outline btn-sm" onclick="syncIma()">从 IMA 同步</button>
+          <button class="btn btn-outline btn-sm" onclick="syncObsidian()">从 Obsidian 同步</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">知识条目</span>
+          <select id="kb-filter" onchange="loadKnowledge()" style="padding:4px 8px;border:1px solid var(--rule);border-radius:6px;font-size:13px">
+            <option value="">全部分类</option><option value="sop">运营SOP</option><option value="deconstruction">爆款拆解</option>
+            <option value="competitor">对标分析</option><option value="ima_sync">IMA同步</option><option value="obsidian_sync">Obsidian同步</option>
+          </select>
+        </div>
+        <div id="kb-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">添加知识</span></div>
+        <div class="inline-form">
+          <select id="kb-add-category" style="width:120px"><option value="sop">运营SOP</option><option value="deconstruction">爆款拆解</option><option value="competitor">对标分析</option></select>
+          <input type="text" id="kb-add-title" placeholder="标题" style="width:200px">
+          <input type="text" id="kb-add-source" placeholder="来源（选填）" style="width:120px">
+        </div>
+        <textarea id="kb-add-content" placeholder="内容..." style="width:100%;min-height:80px;padding:8px;border:1px solid var(--rule);border-radius:6px;font-size:13px;font-family:inherit;resize:vertical"></textarea>
+        <div style="margin-top:8px"><button class="btn btn-primary btn-sm" onclick="addKnowledge()">添加</button></div>
+      </div>
+    </div>
+
+    <!-- ========== 设置 ========== -->
+    <div class="section" id="sec-settings">
+      <div class="topbar"><div><h1>设置</h1><span class="date">自动生产参数</span></div></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">生产参数</span></div>
+        <div id="settings-list"></div>
+        <div style="margin-top:16px"><button class="btn btn-primary btn-sm" onclick="saveSettings()">保存设置</button></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">账号安全</span></div>
+        <div style="display:grid;gap:12px;max-width:360px">
+          <div>
+            <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:6px">当前密码</label>
+            <input type="password" id="pwd-old" class="input" style="width:100%;padding:8px 10px;border:1px solid var(--rule);border-radius:6px" placeholder="请输入当前密码">
+          </div>
+          <div>
+            <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:6px">新密码</label>
+            <input type="password" id="pwd-new" class="input" style="width:100%;padding:8px 10px;border:1px solid var(--rule);border-radius:6px" placeholder="至少6位">
+          </div>
+          <div>
+            <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:6px">确认新密码</label>
+            <input type="password" id="pwd-confirm" class="input" style="width:100%;padding:8px 10px;border:1px solid var(--rule);border-radius:6px" placeholder="再次输入新密码">
+          </div>
+          <div><button class="btn btn-primary btn-sm" onclick="changePassword()">修改密码</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">邮箱配置（找回密码用）</span></div>
+        <div style="display:grid;gap:12px;max-width:420px">
+          <div>
+            <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:6px">管理员邮箱</label>
+            <input type="email" id="smtp-email" class="input" style="width:100%;padding:8px 10px;border:1px solid var(--rule);border-radius:6px" placeholder="用于找回密码的邮箱">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div>
+              <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:6px">SMTP服务器</label>
+              <input type="text" id="smtp-host" class="input" style="width:100%;padding:8px 10px;border:1px solid var(--rule);border-radius:6px" placeholder="smtp.qq.com">
+            </div>
+            <div>
+              <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:6px">端口</label>
+              <input type="text" id="smtp-port" class="input" style="width:100%;padding:8px 10px;border:1px solid var(--rule);border-radius:6px" placeholder="465">
+            </div>
+          </div>
+          <div>
+            <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:6px">SMTP账号</label>
+            <input type="text" id="smtp-user" class="input" style="width:100%;padding:8px 10px;border:1px solid var(--rule);border-radius:6px" placeholder="发件邮箱账号">
+          </div>
+          <div>
+            <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:6px">SMTP授权码/密码</label>
+            <input type="password" id="smtp-password" class="input" style="width:100%;padding:8px 10px;border:1px solid var(--rule);border-radius:6px" placeholder="邮箱授权码">
+          </div>
+          <div>
+            <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:6px">发件人显示名称（选填）</label>
+            <input type="text" id="smtp-from" class="input" style="width:100%;padding:8px 10px;border:1px solid var(--rule);border-radius:6px" placeholder="内容运营工作台">
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary btn-sm" onclick="saveSmtpConfig()">保存配置</button>
+            <button class="btn btn-outline btn-sm" onclick="testSmtp()">测试发送</button>
+          </div>
+          <p style="font-size:12px;color:var(--muted);line-height:1.6;margin-top:4px">
+            💡 QQ邮箱需开启SMTP并使用授权码；163/126邮箱同理。常用端口：SSL用465，TLS用587。
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- 浏览器登录弹窗 -->
+<div class="modal-overlay" id="login-modal">
+  <div class="modal-box" style="text-align:center;max-width:480px">
+    <h3>浏览器登录绑定</h3>
+    <div id="login-status-icon" style="margin:20px auto;width:80px;height:80px;background:var(--primary-bg);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px">
+      🔐
+    </div>
+    <p style="font-size:14px;margin-bottom:8px">正在启动浏览器...</p>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">
+      平台：<span id="login-platform-label" style="font-weight:600;color:var(--accent)"></span><br>
+      账号：<span id="login-account-label"></span>
+    </p>
+    <div style="background:var(--primary-bg);border-radius:8px;padding:12px;text-align:left;font-size:13px;margin-bottom:16px">
+      <div style="font-weight:600;margin-bottom:8px">📋 操作步骤：</div>
+      <div style="color:var(--muted);line-height:1.8">
+        1. 浏览器已自动打开对应平台登录页<br>
+        2. 在浏览器中扫码或输入账号密码登录<br>
+        3. 登录成功后，回到本页面点击下方"确认绑定"<br>
+        4. 登录态将保存，后续发布直接复用
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center">
+      <button class="btn btn-primary btn-sm" onclick="confirmBrowserLogin()">确认绑定</button>
+      <button class="btn btn-outline btn-sm" onclick="closeLoginModal()">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- IMA同步弹窗 -->
+<div class="modal-overlay" id="ima-modal">
+  <div class="modal-box">
+    <h3>从 IMA 知识库同步</h3>
+    <div id="ima-kb-list"><div class="empty">加载中...</div></div>
+    <div style="text-align:right;margin-top:16px"><button class="btn btn-outline btn-sm" onclick="document.getElementById('ima-modal').classList.remove('show')">关闭</button></div>
+  </div>
+</div>
+
+<!-- 预览发布效果弹窗 -->
+<div class="modal-overlay preview-modal" id="preview-modal">
+  <div class="modal-box">
+    <h3 id="preview-title">预览发布效果</h3>
+    <div style="display:flex;gap:16px;flex-wrap:wrap">
+      <div style="flex:1;min-width:220px">
+        <div class="video-frame" id="preview-video-frame">
+          <div class="pf-overlay" id="preview-platform">抖音</div>
+          <div class="pf-side">
+            <div><div class="pf-side-icon">♥</div><div class="pf-side-num" id="preview-likes">1.2w</div></div>
+            <div><div class="pf-side-icon">💬</div><div class="pf-side-num" id="preview-comments">328</div></div>
+            <div><div class="pf-side-icon">↗</div><div class="pf-side-num" id="preview-shares">86</div></div>
+          </div>
+          <div class="pf-bottom">
+            <div class="pf-title" id="preview-video-title">标题</div>
+            <div class="pf-tags" id="preview-tags"></div>
+          </div>
+        </div>
+      </div>
+      <div style="flex:1;min-width:240px">
+        <h4 style="font-size:14px;margin-bottom:8px">文案内容</h4>
+        <textarea class="script-edit" id="preview-script" placeholder="文案内容..."></textarea>
+        <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+          <button class="btn btn-outline btn-sm" onclick="saveScriptEdit()">保存文案修改</button>
+          <button class="btn btn-outline btn-sm" onclick="regenerateFromPreview()">重新生成视频</button>
+          <button class="btn btn-primary btn-sm" onclick="closePreviewModal()">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Obsidian同步弹窗 -->
+<div class="modal-overlay" id="obsidian-modal">
+  <div class="modal-box">
+    <h3>从 Obsidian 同步</h3>
+    <div id="obsidian-note-list"><div class="empty">加载中...</div></div>
+    <div style="text-align:right;margin-top:16px">
+      <button class="btn btn-primary btn-sm" onclick="importObsidianSelected()">导入选中</button>
+      <button class="btn btn-outline btn-sm" onclick="document.getElementById('obsidian-modal').classList.remove('show')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '/api';
+let expandedContent = null;
+let availableAccounts = [];
+let currentQrSessionId = null;
+let obsidianNotes = [];
+
+// ========== Utils ==========
+async function api(path, method='GET', body=null) {
+  const opts = {method, headers:{'Content-Type':'application/json'}};
+  if (body) opts.body = JSON.stringify(body);
+  try {
+    const r = await fetch(API + path, opts);
+    if (r.status === 401) {
+      window.location.href = '/login';
+      return null;
+    }
+    return await r.json();
+  }
+  catch(e) { console.error(e); return null; }
+}
+function doLogout() {
+  fetch('/api/logout', {method:'POST'}).then(() => {
+    window.location.href = '/login';
+  });
+}
+function toast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show ' + type;
+  setTimeout(() => t.className = 'toast ' + type, 3000);
+}
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec-' + name).classList.add('active');
+  document.querySelector(`.nav-item[data-section="${name}"]`).classList.add('active');
+  const loaders = {dashboard:loadDashboard, create:()=>{loadTopics();loadReview();}, publish:()=>{loadAccounts();loadPublish();loadSchedules();}, ops:loadOps, materials:loadMaterials, kb:loadKnowledge, settings:()=>{loadSettings();loadSmtpConfig();}};
+  if (loaders[name]) loaders[name]();
+}
+document.querySelectorAll('.nav-item').forEach(n => n.addEventListener('click', () => showSection(n.dataset.section)));
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.tab[data-tab="${name}"]`).classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'topics') loadTopics();
+  if (name === 'review') loadReview();
+  if (name === 'hot') { loadHotAlerts(); loadCompetitors(); }
+}
+function fmtTime(t) { return t ? t.substring(11, 16) : ''; }
+function fmtSize(b) { if(!b) return '0 B'; const u=['B','KB','MB','GB']; const i=Math.floor(Math.log(b)/Math.log(1024)); return (b/Math.pow(1024,i)).toFixed(1)+' '+u[i]; }
+function isVideo(p) { return /\.(mp4|mov|avi|mkv|webm)$/i.test(p||''); }
+function isImage(p) { return /\.(jpg|jpeg|png|gif|webp)$/i.test(p||''); }
+function getFileUrl(p) { if(!p) return ''; return '/api/files/' + encodeURIComponent(p.split(/[\\\/]/).pop()); }
+function pfName(p) { return {douyin:'抖音',xiaohongshu:'小红书',weixin:'视频号'}[p]||p; }
+function pfClass(p) { return {douyin:'dy',xiaohongshu:'xhs',weixin:'sph'}[p]||'dy'; }
+
+// ========== 首页 ==========
+async function loadDashboard() {
+  const data = await api('/dashboard');
+  if (!data) return;
+  const s = data.stats;
+  document.getElementById('today-date').textContent = new Date().toLocaleDateString('zh-CN', {year:'numeric',month:'long',day:'numeric',weekday:'long'});
+  document.getElementById('stat-row').innerHTML = `
+    <div class="stat-card accent" onclick="showSection('create');switchTab('review')"><div class="stat-label">AI 备选视频</div><div class="stat-value">${s.candidates}</div><div class="stat-trend up">待审核</div></div>
+    <div class="stat-card" onclick="showSection('ops')"><div class="stat-label">浏览量</div><div class="stat-value">${(s.total_views/10000).toFixed(1)}w</div><div class="stat-trend up">累计</div></div>
+    <div class="stat-card coral" onclick="showSection('ops')"><div class="stat-label">互动量</div><div class="stat-value">${s.total_interactions}</div><div class="stat-trend up">赞+评+转</div></div>
+    <div class="stat-card" onclick="showSection('ops')"><div class="stat-label">待回复私信</div><div class="stat-value">${s.pending_dms}</div><div class="stat-trend ${s.pending_dms>0?'warn':''}">${s.pending_dms>0?'待处理':'已清空'}</div></div>
+    <div class="stat-card green" onclick="showSection('publish')"><div class="stat-label">今日已发布</div><div class="stat-value">${s.published}</div><div class="stat-trend up">已发布</div></div>
+    <div class="stat-card" onclick="showSection('publish')"><div class="stat-label">已绑账号</div><div class="stat-value">${s.account_count}</div><div class="stat-trend">个账号</div></div>
+    <div class="stat-card accent" onclick="showSection('materials')"><div class="stat-label">素材库</div><div class="stat-value">${s.library_count}</div><div class="stat-trend">个素材</div></div>
+    <div class="stat-card green" onclick="showSection('kb')"><div class="stat-label">知识库</div><div class="stat-value">${s.kb_entries}</div><div class="stat-trend">条知识</div></div>
+  `;
+  loadDashReview(); loadDashQueue(); loadDashComments(); loadDashAlerts(); loadFlywheel(data.flywheel);
+}
+async function loadDashReview() {
+  const items = await api('/contents/review');
+  const el = document.getElementById('dash-review');
+  if (!items || items.length === 0) { el.innerHTML = '<div class="empty"><div class="empty-icon">◎</div>暂无备选视频，前往内容创作生成</div>'; return; }
+  el.innerHTML = items.slice(0, 4).map(c => {
+    const mats = c.materials || []; const ok = mats.filter(m => m.status === 'ready').length;
+    const dots = mats.map(m => `<span class="mat-dot ${m.status==='ready'?'ok':'miss'}"></span>`).join('');
+    return `<div class="review-item"><div class="review-thumb">${c.platform==='douyin'?'9:16':'3:4'}</div>
+      <div class="review-info"><div class="review-title">${c.title||'无标题'}</div>
+      <div class="review-meta">${pfName(c.platform)} · ${ok}/${mats.length} 素材就绪</div>
+      <div class="mat-dots">${dots}</div>
+      <div class="review-actions"><button class="btn btn-green btn-sm" onclick="approve(${c.id})">通过</button><button class="btn btn-outline btn-sm" onclick="showSection('create');switchTab('review')">查看</button></div></div></div>`;
+  }).join('');
+}
+async function loadDashQueue() {
+  const items = await api('/schedules');
+  const el = document.getElementById('dash-queue');
+  if (!items || items.length === 0) { el.innerHTML = '<div class="empty"><div class="empty-icon">⏰</div>暂无发布排期</div>'; return; }
+  el.innerHTML = items.slice(0, 5).map(s => `<div class="queue-item"><span class="queue-time ${s.status==='published'?'done':''}">${fmtTime(s.scheduled_time)}</span><div class="queue-platform ${pfClass(s.platform)}">${pfName(s.platform).slice(0,2)}</div><span class="queue-title">${s.content_title||''}</span><span class="queue-status ${s.status==='published'?'done':'wait'}">${s.status==='published'?'已发布':'待发布'}</span></div>`).join('');
+}
+async function loadDashComments() {
+  const items = await api('/comments');
+  const el = document.getElementById('dash-comments');
+  if (!items || items.length === 0) { el.innerHTML = '<div class="empty">暂无待回复评论</div>'; return; }
+  el.innerHTML = items.slice(0, 3).map(c => `<div class="comment-item"><div class="comment-header"><span class="comment-user">${c.user_name||'用户'}</span><span class="comment-time">${fmtTime(c.created_at)} · ${pfName(c.platform)}</span></div><div class="comment-text">${c.text||''}</div>${c.ai_reply?`<div class="comment-ai">AI: ${c.ai_reply}</div><div class="comment-actions"><button class="btn btn-sm btn-primary" onclick="adoptReply(${c.id})">采纳</button></div>`:'<div style="font-size:11px;color:var(--accent2)">待生成回复</div>'}</div>`).join('');
+}
+async function loadDashAlerts() {
+  const items = await api('/hot-alerts');
+  const el = document.getElementById('dash-alerts');
+  if (!items || items.length === 0) { el.innerHTML = '<div class="empty">暂无爆款预警</div>'; return; }
+  el.innerHTML = items.slice(0, 3).map(a => {
+    const isOwn = a.type === 'own';
+    return `<div class="hot-alert ${isOwn?'own':''}"><div class="hot-alert-title"><span>${isOwn?'自身爆款':'对标爆款'}</span><span class="tag ${isOwn?'green':'coral'}">×${a.multiplier||1.0}</span></div><div class="hot-alert-content">${a.title}</div><div class="hot-alert-meta">${a.deconstructed?'已拆解入库':'待拆解'}</div>${!isOwn?`<div class="hot-alert-actions"><button class="btn btn-coral btn-sm" onclick="replicateHot(${a.id})">一键跟拍</button></div>`:''}</div>`;
+  }).join('');
+}
+function loadFlywheel(fw) {
+  if (!fw) return;
+  document.getElementById('fw-status').textContent = fw.kb_today > 0 ? `今日 ${fw.kb_today} 条入库` : '运转中';
+  document.getElementById('fw-detail').textContent = `知识库共 ${fw.kb_total} 条 · ${fw.kb_today > 0 ? '今日新增 ' + fw.kb_today + ' 条' : '今日无新增'}`;
+}
+
+// ========== 选题 ==========
+let selectedTopics = new Set();
+async function loadTopics() {
+  const items = await api('/topics');
+  const el = document.getElementById('topic-list');
+  if (!items || items.length === 0) { el.innerHTML = '<div class="empty"><div class="empty-icon">💡</div>暂无选题，点击"生成选题"</div>'; updateTopicSelectCount(); return; }
+  const displayItems = items.slice(0, 10);
+  el.innerHTML = displayItems.map(t => {
+    const checked = selectedTopics.has(t.id) ? 'checked' : '';
+    return `<div class="topic-item" onclick="event.stopPropagation()">
+      <input type="checkbox" class="topic-checkbox" value="${t.id}" ${checked} onclick="toggleTopicSelect(${t.id})">
+      <div class="t-body">
+        <div class="t-title">${t.title}</div>
+        <div class="t-meta">${t.angle||''} · ${pfName(t.platform)} · ${t.status}</div>
+        <div class="t-actions">
+          <button class="btn btn-outline btn-sm" onclick="confirmTopic(${t.id})">生成备选</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  updateTopicSelectCount();
+}
+function updateTopicSelectCount() {
+  const el = document.getElementById('topic-selected-count');
+  if (el) el.textContent = `已选 ${selectedTopics.size} 条`;
+  const allCb = document.getElementById('topic-select-all');
+  if (allCb) {
+    const visible = [...document.querySelectorAll('.topic-checkbox')].map(c => parseInt(c.value));
+    allCb.checked = visible.length > 0 && visible.every(id => selectedTopics.has(id));
+  }
+}
+function toggleTopicSelect(tid) {
+  if (selectedTopics.has(tid)) selectedTopics.delete(tid);
+  else selectedTopics.add(tid);
+  updateTopicSelectCount();
+}
+function toggleAllTopics(checked) {
+  const visible = [...document.querySelectorAll('.topic-checkbox')].map(c => parseInt(c.value));
+  if (checked) visible.forEach(id => selectedTopics.add(id));
+  else visible.forEach(id => selectedTopics.delete(id));
+  loadTopics();
+}
+async function generateTopics() {
+  toast('AI 生成选题中...');
+  const r = await api('/topics/generate', 'POST');
+  if (r && r.ok) { toast(`生成 ${r.topics.length} 个选题`); loadTopics(); }
+  else toast('生成失败: ' + (r?.error || ''), 'error');
+}
+async function confirmTopic(tid) {
+  event.stopPropagation();
+  toast('生成口播文案和素材需求...');
+  const r = await api(`/topics/${tid}/confirm`, 'POST');
+  if (r && r.ok) { toast('已生成文案和素材需求'); switchTab('review'); loadReview(); }
+  else toast('生成失败: ' + (r?.error || ''), 'error');
+}
+async function batchGenerate() {
+  if (selectedTopics.size === 0) { toast('请先勾选要生成的选题', 'error'); return; }
+  toast(`批量生成 ${selectedTopics.size} 条备选内容...`);
+  const ids = [...selectedTopics];
+  let success = 0;
+  for (const tid of ids) {
+    const r = await api(`/topics/${tid}/confirm`, 'POST');
+    if (r && r.ok) success++;
+  }
+  toast(`完成 ${success}/${ids.length} 条`);
+  selectedTopics.clear();
+  switchTab('review');
+  loadReview();
+}
+async function batchRegenerateTopics() {
+  if (selectedTopics.size === 0) { toast('请先勾选要重新生成的选题', 'error'); return; }
+  if (!confirm(`确定重新生成 ${selectedTopics.size} 条选题吗？`)) return;
+  toast('重新生成中...');
+  const r = await api('/topics/generate', 'POST');
+  if (r && r.ok) { toast(`生成 ${r.topics.length} 个新选题`); selectedTopics.clear(); loadTopics(); }
+  else toast('生成失败: ' + (r?.error || ''), 'error');
+}
+
+// ========== 备选内容 ==========
+let currentPreviewId = null;
+async function loadReview() {
+  const items = await api('/contents/review');
+  const el = document.getElementById('review-list');
+  if (!items || items.length === 0) { el.innerHTML = '<div class="empty"><div class="empty-icon">📹</div>暂无备选内容</div>'; return; }
+  el.innerHTML = items.map(c => {
+    const mats = c.materials || []; const ok = mats.filter(m => m.status === 'ready').length;
+    const dots = mats.map(m => `<span class="mat-dot ${m.status==='ready'?'ok':'miss'}"></span>`).join('');
+    const pct = mats.length ? Math.round(ok/mats.length*100) : 0;
+    const expanded = expandedContent === c.id;
+    let detailHtml = expanded ? renderContentDetail(c) : '';
+    return `<div class="review-item" style="display:block;padding-bottom:12px">
+      <div class="row-checkbox" style="margin-bottom:8px">
+        <input type="checkbox" class="review-checkbox" value="${c.id}">
+        <div style="flex:1">
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <div class="review-thumb" style="cursor:pointer" onclick="openPreview(${c.id})" title="点击预览发布效果">${c.platform==='douyin'?'9:16':'3:4'}<br><span style="font-size:9px;font-weight:400">预览</span></div>
+            <div class="review-info">
+              <div class="review-title">${c.title||'无标题'}</div>
+              <div class="review-meta">${pfName(c.platform)} · ${ok}/${mats.length} 素材就绪 · ${c.review_status||'pending'}</div>
+              <div class="mat-dots">${dots}</div>
+              <div class="review-actions">
+                <button class="btn btn-outline btn-sm" onclick="openPreview(${c.id})">预览发布效果</button>
+                <button class="btn btn-outline btn-sm" onclick="toggleDetail(${c.id})">${expanded?'收起':'查看详情'}</button>
+                <button class="btn btn-outline btn-sm" onclick="regenerateContent(${c.id})">重新生成</button>
+                <button class="btn btn-green btn-sm" onclick="approve(${c.id})">通过</button>
+                <button class="btn btn-coral btn-sm" onclick="reject(${c.id})">弃用</button>
+              </div>
+            </div>
+          </div>
+          <div class="progress-bar" style="margin-top:8px"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:11px;color:var(--muted)"><span>素材进度 ${ok}/${mats.length}</span><span>${pct}%</span></div>
+        </div>
+      </div>${detailHtml}</div>`;
+  }).join('');
+}
+// ========== 预览发布效果 ==========
+async function openPreview(cid) {
+  event.stopPropagation();
+  const detail = await api(`/contents/${cid}/detail`);
+  if (!detail) { toast('获取内容详情失败', 'error'); return; }
+  currentPreviewId = cid;
+  document.getElementById('preview-title').textContent = `预览：${detail.title || '无标题'}`;
+  document.getElementById('preview-platform').textContent = pfName(detail.platform);
+  document.getElementById('preview-video-title').textContent = detail.title || '无标题';
+  document.getElementById('preview-script').value = detail.script_text || detail.body || '';
+  const tags = (() => { try { return JSON.parse(detail.tags||'[]'); } catch { return []; } })();
+  document.getElementById('preview-tags').innerHTML = tags.map(t => `<span class="pf-tag">#${t}</span>`).join('');
+  // 模拟数据
+  const baseLikes = Math.floor(Math.random() * 5000) + 500;
+  document.getElementById('preview-likes').textContent = (baseLikes/1000).toFixed(1) + 'k';
+  document.getElementById('preview-comments').textContent = Math.floor(baseLikes * 0.08);
+  document.getElementById('preview-shares').textContent = Math.floor(baseLikes * 0.03);
+  document.getElementById('preview-modal').classList.add('show');
+}
+function closePreviewModal() {
+  document.getElementById('preview-modal').classList.remove('show');
+  currentPreviewId = null;
+}
+async function saveScriptEdit() {
+  if (!currentPreviewId) return;
+  const newScript = document.getElementById('preview-script').value.trim();
+  if (!newScript) { toast('文案不能为空', 'error'); return; }
+  toast('保存中...');
+  const r = await api(`/contents/${currentPreviewId}/update-script`, 'POST', {script: newScript});
+  if (r && r.ok) { toast('文案已保存'); loadReview(); }
+  else toast('保存失败: ' + (r?.error || ''), 'error');
+}
+async function regenerateFromPreview() {
+  if (!currentPreviewId) return;
+  if (!confirm('确定重新生成视频内容吗？当前文案将被覆盖。')) return;
+  toast('重新生成中...');
+  const r = await api(`/contents/${currentPreviewId}/regenerate`, 'POST');
+  if (r && r.ok) {
+    toast('已重新生成');
+    closePreviewModal();
+    loadReview();
+  } else {
+    toast('生成失败: ' + (r?.error || ''), 'error');
+  }
+}
+function renderContentDetail(c) {
+  const mats = c.materials || [];
+  const matList = mats.map(m => {
+    let preview = '';
+    if (m.file_path && isVideo(m.file_path)) preview = `<video class="video-preview" controls src="${getFileUrl(m.file_path)}"></video>`;
+    else if (m.file_path && isImage(m.file_path)) preview = `<img class="img-preview" src="${getFileUrl(m.file_path)}">`;
+    return `<div class="mat-item" style="flex-direction:column;align-items:flex-start">
+      <div style="display:flex;align-items:center;gap:8px;width:100%">
+        <div class="mat-status ${m.status==='ready'?'done':'wait'}">${m.status==='ready'?'✓':''}</div>
+        <div class="mat-text"><div class="mat-name">镜头${m.shot_number} · ${m.description||''}</div><div class="mat-desc">${m.duration||''} · ${m.shoot_method||''} · ${m.status==='ready'?'已就绪':'<span style="color:var(--accent2)">待补充</span>'}</div></div>
+        ${m.status!=='ready' ? `<button class="btn btn-outline btn-sm" onclick="document.getElementById('file-${m.id}').click()">上传</button>` : ''}
+      </div>
+      <input type="file" id="file-${m.id}" style="display:none" accept="video/*,image/*" onchange="uploadShotMaterial(${c.id},${m.id},this.files[0])">${preview}</div>`;
+  }).join('');
+  const tags = (() => { try { return JSON.parse(c.tags||'[]'); } catch { return []; } })();
+  const tagHtml = tags.map(t => `<span class="tag purple">#${t}</span>`).join('');
+  return `<div class="detail-panel"><h4>口播文案</h4><div class="detail-script">${c.script_text || c.body || ''}</div>${tagHtml?`<div class="detail-tags">${tagHtml}</div>`:''}<h4>素材需求 (${mats.length}个镜头)</h4>${matList}<div id="compliance-${c.id}" style="margin-top:8px"></div><button class="btn btn-outline btn-sm" onclick="checkCompliance(${c.id})" style="margin-top:8px">合规检查</button></div>`;
+}
+function toggleDetail(cid) { expandedContent = expandedContent === cid ? null : cid; loadReview(); }
+async function regenerateContent(cid) {
+  toast('AI 重新生成中...');
+  const r = await api(`/contents/${cid}/regenerate`, 'POST');
+  if (r && r.ok) { toast('已重新生成'); loadReview(); }
+  else toast('重新生成失败: ' + (r?.error || ''), 'error');
+}
+async function batchRegenerate() {
+  const checked = [...document.querySelectorAll('.review-checkbox:checked')].map(c => parseInt(c.value));
+  if (checked.length === 0) { toast('请先勾选要重新生成的内容', 'error'); return; }
+  toast(`批量重新生成 ${checked.length} 条...`);
+  const r = await api('/contents/batch-regenerate', 'POST', {content_ids: checked});
+  if (r && r.ok) { toast(`完成 ${r.success}/${r.total} 条`); loadReview(); }
+  else toast('批量重新生成失败', 'error');
+}
+async function approve(cid) {
+  const r = await api(`/contents/${cid}/approve`, 'POST');
+  if (r && r.ok) { toast(r.compliance_issues && r.compliance_issues.length > 0 ? '已通过，但存在合规问题: ' + r.compliance_issues.join('; ') : '已通过，进入发布队列'); loadReview(); loadDashboard(); }
+  else toast('操作失败', 'error');
+}
+async function reject(cid) { const r = await api(`/contents/${cid}/reject`, 'POST'); if (r && r.ok) { toast('已弃用'); loadReview(); } }
+async function uploadShotMaterial(cid, mid, file) {
+  if (!file) return;
+  const formData = new FormData(); formData.append('file', file); formData.append('platform', '通用'); formData.append('description', `镜头素材 #${mid}`);
+  try {
+    const resp = await fetch('/api/materials/upload', {method:'POST', body:formData});
+    const data = await resp.json();
+    if (data.ok) {
+      const r = await api(`/contents/${cid}/assign-material`, 'POST', {library_material_id: data.material_id, material_id: mid});
+      if (r && r.ok) { toast('素材已上传并分配'); loadReview(); }
+      else toast('分配失败', 'error');
+    } else toast('上传失败', 'error');
+  } catch(e) { toast('上传异常', 'error'); }
+}
+async function checkCompliance(cid) {
+  const r = await api(`/contents/${cid}/compliance`);
+  if (!r) return;
+  const el = document.getElementById('compliance-' + cid);
+  el.innerHTML = r.passed ? '<div class="compliance-box pass">✓ 合规检查通过</div>' : `<div class="compliance-box fail">✗ 合规问题: ${r.issues.join('; ')}</div>`;
+}
+
+// ========== 爆款跟踪 ==========
+async function loadHotAlerts() {
+  const items = await api('/hot-alerts');
+  const el = document.getElementById('hot-alert-list');
+  if (!items || items.length === 0) { el.innerHTML = '<div class="empty">暂无爆款预警</div>'; return; }
+  el.innerHTML = items.map(a => {
+    const isOwn = a.type === 'own';
+    return `<div class="hot-alert ${isOwn?'own':''}">
+      <div class="hot-alert-title"><span>${isOwn?'自身爆款':'对标爆款'}</span><span class="tag ${isOwn?'green':'coral'}">×${a.multiplier||1}</span></div>
+      <div class="hot-alert-content">${a.title}</div>
+      <div class="hot-alert-meta">${pfName(a.platform)} · ${a.account||''} · ${a.deconstructed?'已拆解入库':'待拆解'}</div>
+      <div class="hot-alert-actions">
+        ${!isOwn?`<button class="btn btn-coral btn-sm" onclick="replicateHot(${a.id})">一键跟拍</button>`:''}
+        ${!a.deconstructed?`<button class="btn btn-green btn-sm" onclick="deconstructHot(${a.id})">拆解入库</button>`:''}
+      </div></div>`;
+  }).join('');
+}
+async function replicateHot(aid) {
+  toast('一键跟拍中...');
+  const r = await api(`/hot-alerts/${aid}/replicate`, 'POST');
+  if (r && r.ok) { toast('跟拍完成，已生成文案'); switchTab('review'); loadReview(); }
+  else toast('跟拍失败: ' + (r?.error || ''), 'error');
+}
+async function deconstructHot(aid) {
+  toast('爆款拆解中...');
+  const r = await api(`/hot-alerts/${aid}/deconstruct`, 'POST');
+  if (r && r.ok) { toast('拆解完成，已入库'); loadHotAlerts(); }
+  else toast('拆解失败: ' + (r?.error || ''), 'error');
+}
+
+// ========== 对标账号 ==========
+function toggleCompForm() { const f = document.getElementById('comp-form'); f.style.display = f.style.display === 'none' ? 'flex' : 'none'; }
+async function loadCompetitors() {
+  const items = await api('/competitors');
+  const el = document.getElementById('competitor-list');
+  if (!items || items.length === 0) { el.innerHTML = '<div class="empty">暂无对标账号</div>'; return; }
+  el.innerHTML = items.map(c => `<div class="acc-item"><div class="queue-platform ${pfClass(c.platform)}">${pfName(c.platform).slice(0,2)}</div><div class="acc-info"><div class="acc-name">${c.account_name}${c.nickname?' ('+c.nickname+')':''}</div><div class="acc-meta">${pfName(c.platform)} · 跟踪自 ${c.tracking_since||''}</div></div><button class="btn btn-coral btn-sm" onclick="deleteCompetitor(${c.id})">移除</button></div>`).join('');
+}
+async function addCompetitor() {
+  const platform = document.getElementById('comp-platform').value;
+  const name = document.getElementById('comp-name').value.trim();
+  const nickname = document.getElementById('comp-nickname').value.trim();
+  if (!name) { toast('请输入账号名', 'error'); return; }
+  const r = await api('/competitors', 'POST', {platform, account_name: name, nickname});
+  if (r && r.ok) { toast('已添加对标账号'); document.getElementById('comp-name').value=''; document.getElementById('comp-nickname').value=''; loadCompetitors(); }
+}
+async function deleteCompetitor(cid) { if(!confirm('确定移除此对标账号？')) return; const r = await api(`/competitors/${cid}`, 'DELETE'); if (r && r.ok) { toast('已移除'); loadCompetitors(); } }
+
+// ========== AI自动生产 ==========
+async function autoProduce() {
+  toast('AI 自动生产中...');
+  const r = await api('/auto-produce', 'POST');
+  if (r && r.ok) { toast(`生成 ${r.result.generated} 条备选视频`); loadDashboard(); switchTab('review'); loadReview(); }
+  else toast('生产失败: ' + (r?.error || ''), 'error');
+}
+
+// ========== 浏览器登录绑定 ==========
+let currentLoginSessionId = null;
+
+async function startBrowserLogin() {
+  const platform = document.getElementById('acc-platform').value;
+  const name = document.getElementById('acc-name').value.trim();
+  const nickname = document.getElementById('acc-nickname').value.trim();
+  if (!name) { toast('请输入账号名', 'error'); return; }
+
+  document.getElementById('login-platform-label').textContent = pfName(platform);
+  document.getElementById('login-account-label').textContent = name;
+  document.getElementById('login-modal').classList.add('show');
+
+  const r = await api('/accounts/start-login', 'POST', {platform, account_name: name, nickname});
+  if (r && r.ok) {
+    currentLoginSessionId = r.session_id;
+    toast('浏览器已启动，请在浏览器中登录');
+  } else {
+    toast('启动浏览器失败: ' + (r?.error||''), 'error');
+    closeLoginModal();
+  }
+}
+
+function closeLoginModal() {
+  document.getElementById('login-modal').classList.remove('show');
+  currentLoginSessionId = null;
+}
+
+async function confirmBrowserLogin() {
+  if (!currentLoginSessionId) { toast('会话已过期', 'error'); return; }
+  const r = await api(`/accounts/confirm-login/${currentLoginSessionId}`, 'POST');
+  if (r && r.ok) {
+    toast(`账号 ${r.account_name} 绑定成功，登录态已保存`);
+    closeLoginModal();
+    document.getElementById('acc-name').value='';
+    document.getElementById('acc-nickname').value='';
+    loadAccounts();
+  } else {
+    toast('绑定失败: ' + (r?.error||''), 'error');
+  }
+}
+
+// 按平台过滤账号列表
+function filterAccountsByPlatform() {
+  const platform = document.getElementById('acc-platform').value;
+  const allAccounts = availableAccounts || [];
+  const filtered = allAccounts.filter(a => a.platform === platform);
+  const el = document.getElementById('account-list');
+  if (!filtered || filtered.length === 0) {
+    el.innerHTML = '<div class="empty">暂无绑定账号，点击"浏览器登录绑定"添加</div>';
+    return;
+  }
+  el.innerHTML = filtered.map(a => `
+    <div class="acc-item">
+      <div class="queue-platform ${pfClass(a.platform)}">${pfName(a.platform).slice(0,2)}</div>
+      <div class="acc-info">
+        <div class="acc-name">${a.account_name}${a.nickname?' ('+a.nickname+')':''}</div>
+        <div class="acc-meta">${pfName(a.platform)} · ${a.status==='active'?'已绑定':'已解绑'} · ${a.created_at||''}</div>
+      </div>
+      ${a.status==='active'
+        ? `<button class="btn btn-outline btn-sm" onclick="unbindAccount(${a.id})">解绑</button>`
+        : `<button class="btn btn-green btn-sm" onclick="rebindAccount(${a.id})">重新绑定</button>`
+      }
+      <button class="btn btn-coral btn-sm" onclick="deleteAccount(${a.id})">删除</button>
+    </div>
+  `).join('');
+}
+
+// ========== 发布 ==========
+async function loadAccounts() {
+  const items = await api('/accounts');
+  availableAccounts = items || [];
+  filterAccountsByPlatform();
+}
+async function unbindAccount(aid) { const r = await api(`/accounts/${aid}/unbind`, 'POST'); if (r && r.ok) { toast('已解绑'); loadAccounts(); } }
+async function rebindAccount(aid) { const r = await api(`/accounts/${aid}/rebind`, 'POST'); if (r && r.ok) { toast('已重新绑定'); loadAccounts(); } }
+async function deleteAccount(aid) { if(!confirm('确定删除此账号？')) return; const r = await api(`/accounts/${aid}`, 'DELETE'); if (r && r.ok) { toast('已删除'); loadAccounts(); } }
+async function loadPublish() {
+  const items = await api('/publish/queue');
+  const el = document.getElementById('publish-queue');
+  if (!items || items.length === 0) { el.innerHTML = '<div class="empty">发布队列为空，先在内容创作中审核通过</div>'; return; }
+  el.innerHTML = items.map(c => {
+    const matchingAccounts = availableAccounts.filter(a => a.platform === c.platform && a.status === 'active');
+    const accOptions = matchingAccounts.map(a => `<option value="${a.id}">${a.account_name}${a.nickname?' ('+a.nickname+')':''}</option>`).join('');
+    return `<div class="queue-item" style="flex-wrap:wrap"><div class="queue-platform ${pfClass(c.platform)}">${pfName(c.platform).slice(0,2)}</div><span class="queue-title">${c.title||'无标题'}</span><select id="acc-${c.id}" style="padding:4px 8px;border:1px solid var(--rule);border-radius:6px;font-size:12px"><option value="">选择账号</option>${accOptions}</select><input type="datetime-local" id="time-${c.id}" style="padding:4px;border:1px solid var(--rule);border-radius:6px;font-size:12px"><button class="btn btn-primary btn-sm" onclick="schedulePublish(${c.id})">排期</button><button class="btn btn-green btn-sm" onclick="publishNow(${c.id})">立即发布</button></div>`;
+  }).join('');
+  setDefaultDateTime();
+}
+function setDefaultDateTime() {
+  const now = new Date(); now.setHours(now.getHours() + 1, 0, 0, 0);
+  const val = now.toISOString().substring(0, 16);
+  document.querySelectorAll('input[type=datetime-local]').forEach(i => { if (!i.value) i.value = val; });
+}
+async function schedulePublish(cid) {
+  const aid = document.getElementById('acc-' + cid).value;
+  const time = document.getElementById('time-' + cid).value;
+  if (!aid) { toast('请选择账号', 'error'); return; }
+  if (!time) { toast('请选择发布时间', 'error'); return; }
+  const r = await api(`/publish/${cid}/schedule`, 'POST', {account_id: parseInt(aid), scheduled_time: time.replace('T', ' ') + ':00'});
+  if (r && r.ok) { toast('已排期'); loadSchedules(); }
+  else toast('排期失败: ' + (r?.error||''), 'error');
+}
+async function publishNow(cid) {
+  toast('触发发布中...');
+  const r = await api(`/publish/${cid}/now`, 'POST');
+  if (r && r.ok) toast('发布任务已触发');
+  else toast('发布失败: ' + (r?.error||''), 'error');
+}
+async function loadSchedules() {
+  const items = await api('/schedules');
+  const el = document.getElementById('schedule-list');
+  if (!items || items.length === 0) { el.innerHTML = '<div class="empty">暂无排期</div>'; return; }
+  el.innerHTML = items.map(s => `<div class="queue-item"><span class="queue-time ${s.status==='published'?'done':''}">${fmtTime(s.scheduled_time)}</span><div class="queue-platform ${pfClass(s.platform)}">${pfName(s.platform).slice(0,2)}</div><span class="queue-title">${s.content_title||''} · ${s.account_name||''}</span><span class="queue-status ${s.status==='published'?'done':'wait'}">${s.status==='published'?'已发布':'待发布'}</span></div>`).join('');
+}
+
+// ========== 素材中心 ==========
+async function loadMaterials() {
+  const ft = document.getElementById('mat-filter-type')?.value || '';
+  const pf = document.getElementById('mat-filter-platform')?.value || '';
+  let url = '/materials?';
+  if (ft) url += `file_type=${ft}&`;
+  if (pf) url += `platform=${pf}`;
+  const items = await api(url);
+  const el = document.getElementById('material-grid');
+  if (!items || items.length === 0) { el.innerHTML = '<div class="empty"><div class="empty-icon">📦</div>素材库为空，上传素材</div>'; return; }
+  el.innerHTML = `<div class="mat-grid">` + items.map(m => {
+    let preview = '';
+    if (m.file_type === 'video' || isVideo(m.file_path)) preview = `<video src="${getFileUrl(m.file_path)}" preload="metadata"></video>`;
+    else if (m.file_type === 'image' || isImage(m.file_path)) preview = `<img src="${getFileUrl(m.file_path)}">`;
+    else preview = `<div style="font-size:24px">📄</div>`;
+    return `<div class="mat-card"><div class="mat-preview">${preview}</div><div class="mat-name">${m.name}</div><div class="mat-meta"><span class="tag ${m.file_type==='video'?'purple':m.file_type==='image'?'green':'grey'}">${m.file_type||'文件'}</span> ${m.platform?`<span class="tag grey">${pfName(m.platform)}</span>`:''} ${fmtSize(m.file_size)}</div>${m.description?`<div class="mat-meta">${m.description}</div>`:''}<div class="mat-actions"><button class="btn btn-outline btn-sm" onclick="window.open('${getFileUrl(m.file_path)}','_blank')">预览</button><button class="btn btn-coral btn-sm" onclick="deleteMaterial(${m.id})">删除</button></div></div>`;
+  }).join('') + `</div>`;
+}
+async function uploadLibraryMaterial() {
+  const fileInput = document.getElementById('upload-file'); const file = fileInput.files[0];
+  if (!file) { toast('请选择文件', 'error'); return; }
+  const formData = new FormData(); formData.append('file', file); formData.append('platform', document.getElementById('upload-platform').value); formData.append('description', document.getElementById('upload-desc').value);
+  try {
+    const resp = await fetch('/api/materials/upload', {method:'POST', body:formData});
+    const data = await resp.json();
+    if (data.ok) { toast('素材已上传'); fileInput.value=''; document.getElementById('upload-desc').value=''; loadMaterials(); }
+    else toast('上传失败', 'error');
+  } catch(e) { toast('上传异常', 'error'); }
+}
+async function deleteMaterial(mid) { if(!confirm('确定删除此素材？')) return; const r = await api(`/materials/${mid}`, 'DELETE'); if (r && r.ok) { toast('已删除'); loadMaterials(); } }
+
+// ========== 运营看板 ==========
+async function fetchRealMetrics() {
+  const platform = document.getElementById('fetch-platform').value;
+  toast('正在启动浏览器抓取真实数据...');
+  const r = await api('/metrics/fetch-real', 'POST', {platform});
+  if (r && r.ok) {
+    toast(r.message || '数据采集中，请稍候...');
+    // 10秒后自动刷新
+    setTimeout(() => { loadOps(); toast('数据已更新'); }, 15000);
+  } else {
+    toast('抓取失败: ' + (r?.error || ''), 'error');
+  }
+}
+async function loadOps() {
+  const [totalStats, metrics, comments, dms, alerts] = await Promise.all([api('/ops/total-stats'), api('/metrics'), api('/comments'), api('/dm'), api('/hot-alerts')]);
+  const ts = document.getElementById('total-stats-row');
+  if (totalStats) {
+    ts.innerHTML = `<div class="total-stat"><div class="ts-value">${(totalStats.views/10000).toFixed(1)}w</div><div class="ts-label">总浏览</div></div><div class="total-stat"><div class="ts-value">${totalStats.likes}</div><div class="ts-label">总点赞</div></div><div class="total-stat"><div class="ts-value">${totalStats.comments}</div><div class="ts-label">总评论</div></div><div class="total-stat"><div class="ts-value">${totalStats.shares}</div><div class="ts-label">总转发</div></div><div class="total-stat"><div class="ts-value">${totalStats.content_count}</div><div class="ts-label">已发布</div></div>`;
+  }
+  const ml = document.getElementById('metrics-list');
+  if (metrics && metrics.length) {
+    ml.innerHTML = metrics.slice(0, 10).map(m => `<div class="queue-item"><div class="queue-platform ${pfClass(m.platform)}">${pfName(m.platform).slice(0,2)}</div><span class="queue-title">${m.title||''}</span><span class="tag grey">播放 ${m.views||0}</span><span class="tag coral">赞 ${m.likes||0}</span><span class="tag green">评 ${m.comments||0}</span><button class="btn btn-primary btn-sm" onclick="deconstructContent(${m.content_id})">拆解入库</button></div>`).join('');
+  } else { ml.innerHTML = '<div class="empty">暂无数据</div>'; }
+  const cl = document.getElementById('comments-list');
+  if (comments && comments.length) {
+    cl.innerHTML = comments.map(c => `<div class="comment-item"><div class="comment-header"><span class="comment-user">${c.user_name||'用户'}</span><span class="comment-time">${fmtTime(c.created_at)} · ${pfName(c.platform)}</span></div><div class="comment-text">${c.text||''}</div>${c.ai_reply?`<div class="comment-ai">AI: ${c.ai_reply}</div><div class="comment-actions"><button class="btn btn-sm btn-primary" onclick="adoptReply(${c.id})">采纳</button><button class="btn btn-outline btn-sm" onclick="editReply(${c.id})">编辑</button></div>`:''}</div>`).join('');
+  } else { cl.innerHTML = '<div class="empty">暂无待回复评论</div>'; }
+  const dl = document.getElementById('dm-list');
+  if (dms && dms.length) {
+    dl.innerHTML = dms.map(d => `<div class="comment-item"><div class="comment-header"><span class="comment-user">${d.sender_name||'用户'}</span><span class="comment-time">${fmtTime(d.created_at)} · ${pfName(d.platform)}</span></div><div class="comment-text">${d.content||''}</div>${d.ai_reply?`<div class="comment-ai">AI: ${d.ai_reply}</div><div class="comment-actions"><button class="btn btn-sm btn-primary" onclick="sendDmReply(${d.id})">发送回复</button></div>`:`<div style="margin-top:4px"><input type="text" id="dm-reply-${d.id}" placeholder="回复内容..." style="width:70%;padding:4px 8px;border:1px solid var(--rule);border-radius:6px;font-size:12px"><button class="btn btn-sm btn-primary" onclick="sendDmReply(${d.id})">发送</button></div>`}</div>`).join('');
+  } else { dl.innerHTML = '<div class="empty">暂无待回复私信</div>'; }
+}
+async function deconstructContent(cid) {
+  toast('拆解入库中...');
+  const r = await api(`/contents/${cid}/deconstruct`, 'POST');
+  if (r && r.ok) { toast('拆解完成，已入库'); loadOps(); }
+  else toast('拆解失败: ' + (r?.error||''), 'error');
+}
+async function toggleDeconstruct(cid) {
+  const r = await api(`/contents/${cid}/toggle-deconstruct`, 'POST');
+  if (r && r.ok) { toast(r.deconstruct_enabled ? '已开启自动拆解' : '已关闭自动拆解'); loadOps(); }
+  else toast('操作失败', 'error');
+}
+async function adoptReply(iid) { const r = await api(`/comments/${iid}/adopt`, 'POST'); if (r && r.ok) { toast('已采纳回复'); loadOps(); } }
+async function editReply(iid) { const reply = prompt('编辑回复内容：'); if (!reply) return; const r = await api(`/comments/${iid}/edit`, 'POST', {reply}); if (r && r.ok) { toast('已发送'); loadOps(); } }
+async function sendDmReply(dmid) {
+  const input = document.getElementById('dm-reply-' + dmid);
+  const reply = input ? input.value.trim() : '';
+  if (!reply) { toast('请输入回复内容', 'error'); return; }
+  const r = await api(`/dm/${dmid}/reply`, 'POST', {reply});
+  if (r && r.ok) { toast('已发送回复'); loadOps(); }
+  else toast('发送失败', 'error');
+}
+
+// ========== 知识库 + 外接 ==========
+async function loadKnowledge() {
+  const cat = document.getElementById('kb-filter')?.value || '';
+  const items = await api('/knowledge' + (cat ? `?category=${cat}` : ''));
+  const el = document.getElementById('kb-list');
+  if (!items || items.length === 0) { el.innerHTML = '<div class="empty">知识库为空</div>'; return; }
+  el.innerHTML = items.map(e => `<div class="kb-entry">
+    <div class="kb-title"><span class="tag purple">${e.category}</span> ${e.title}
+      <button class="btn btn-coral btn-sm" style="float:right" onclick="deleteKnowledge(${e.id})">删除</button>
+    </div>
+    <div class="kb-content">${(e.content||'').substring(0, 200)}...</div>
+  </div>`).join('');
+}
+async function addKnowledge() {
+  const category = document.getElementById('kb-add-category').value;
+  const title = document.getElementById('kb-add-title').value.trim();
+  const content = document.getElementById('kb-add-content').value.trim();
+  const source = document.getElementById('kb-add-source').value.trim();
+  if (!title || !content) { toast('标题和内容不能为空', 'error'); return; }
+  const r = await api('/knowledge', 'POST', {category, title, content, source});
+  if (r && r.ok) { toast('已添加'); document.getElementById('kb-add-title').value=''; document.getElementById('kb-add-content').value=''; document.getElementById('kb-add-source').value=''; loadKnowledge(); }
+}
+async function deleteKnowledge(kid) {
+  if (!confirm('确定删除这条知识？')) return;
+  const r = await api(`/knowledge/${kid}`, 'DELETE');
+  if (r && r.ok) { toast('已删除'); loadKnowledge(); }
+  else toast('删除失败: ' + (r?.error||''), 'error');
+}
+async function syncIma() {
+  toast('正在连接 IMA 知识库，请稍候...');
+  const r = await api('/knowledge/sync-ima', 'POST');
+  if (r && r.ok) {
+    const el = document.getElementById('ima-kb-list');
+    if (r.bases && r.bases.length > 0) {
+      el.innerHTML = r.bases.map(b => `<div class="modal-list-item"><span style="flex:1">${b.name}</span><button class="btn btn-primary btn-sm" onclick="importIma('${b.id}')">导入</button></div>`).join('');
+      toast(`找到 ${r.bases.length} 个知识库`);
+    } else {
+      el.innerHTML = '<div class="empty">未找到 IMA 知识库</div>';
+      toast('未找到 IMA 知识库', 'error');
+    }
+    document.getElementById('ima-modal').classList.add('show');
+  } else {
+    toast('IMA 连接失败: ' + (r?.error||'请检查网络或API配置'), 'error');
+  }
+}
+async function importIma(kbId) {
+  toast('正在导入 IMA 知识...');
+  const r = await api('/knowledge/import-ima', 'POST', {kb_id: kbId});
+  if (r && r.ok) { toast(`已导入 ${r.imported} 条知识`); document.getElementById('ima-modal').classList.remove('show'); loadKnowledge(); }
+  else toast('导入失败: ' + (r?.error||''), 'error');
+}
+async function syncObsidian() {
+  toast('正在读取 Obsidian 笔记，请稍候...');
+  const r = await api('/knowledge/sync-obsidian', 'POST');
+  if (r && r.ok) {
+    obsidianNotes = r.notes || [];
+    const el = document.getElementById('obsidian-note-list');
+    if (obsidianNotes.length > 0) {
+      el.innerHTML = obsidianNotes.map((n, i) => `<div class="modal-list-item"><input type="checkbox" class="obsidian-check" value="${i}" checked><div style="flex:1"><div style="font-weight:600;font-size:13px">${n.title}</div><div style="font-size:11px;color:var(--muted)">${n.path}</div></div></div>`).join('');
+      toast(`找到 ${obsidianNotes.length} 篇笔记`);
+    } else {
+      el.innerHTML = '<div class="empty">未找到 Obsidian 笔记</div>';
+      toast('未找到 Obsidian 笔记', 'error');
+    }
+    document.getElementById('obsidian-modal').classList.add('show');
+  } else {
+    toast('Obsidian 读取失败: ' + (r?.error||''), 'error');
+  }
+}
+async function importObsidianSelected() {
+  const checked = [...document.querySelectorAll('.obsidian-check:checked')].map(c => parseInt(c.value));
+  if (checked.length === 0) { toast('请选择要导入的笔记', 'error'); return; }
+  const paths = checked.map(i => obsidianNotes[i].path);
+  toast('导入中...');
+  const r = await api('/knowledge/import-obsidian', 'POST', {paths});
+  if (r && r.ok) { toast(`已导入 ${r.imported} 条`); document.getElementById('obsidian-modal').classList.remove('show'); loadKnowledge(); }
+  else toast('导入失败', 'error');
+}
+
+// ========== 设置 ==========
+async function loadSettings() {
+  const s = await api('/settings');
+  if (!s) return;
+  const fields = [['daily_candidates', '每日生成条数', 'number'], ['production_time', '生产时间', 'text'], ['publish_mode', '发布模式(review/auto)', 'text'], ['material_threshold', '素材不足阈值(%)', 'number']];
+  document.getElementById('settings-list').innerHTML = fields.map(([k, label, type]) => `<div class="setting-row"><span class="setting-label">${label}</span><input class="setting-input" type="${type}" id="set-${k}" value="${s[k]||''}" data-key="${k}"></div>`).join('');
+}
+async function saveSettings() {
+  const inputs = document.querySelectorAll('.setting-input');
+  const data = {};
+  inputs.forEach(i => { data[i.dataset.key] = i.value; });
+  const r = await api('/settings', 'POST', data);
+  if (r && r.ok) toast('设置已保存');
+  else toast('保存失败', 'error');
+}
+async function changePassword() {
+  const oldPwd = document.getElementById('pwd-old').value;
+  const newPwd = document.getElementById('pwd-new').value;
+  const confirmPwd = document.getElementById('pwd-confirm').value;
+  if (!oldPwd || !newPwd) { toast('请填写完整', 'error'); return; }
+  if (newPwd.length < 6) { toast('新密码至少6位', 'error'); return; }
+  if (newPwd !== confirmPwd) { toast('两次新密码不一致', 'error'); return; }
+  const r = await api('/change-password', 'POST', {old_password: oldPwd, new_password: newPwd});
+  if (r && r.ok) {
+    toast('密码修改成功，请重新登录');
+    setTimeout(() => doLogout(), 1000);
+  } else {
+    toast(r?.error || '修改失败', 'error');
+  }
+}
+
+// ========== SMTP邮箱配置 ==========
+async function loadSmtpConfig() {
+  const r = await api('/smtp-config');
+  if (r && r.ok && r.config) {
+    document.getElementById('smtp-email').value = r.config.admin_email || '';
+    document.getElementById('smtp-host').value = r.config.smtp_host || '';
+    document.getElementById('smtp-port').value = r.config.smtp_port || '465';
+    document.getElementById('smtp-user').value = r.config.smtp_user || '';
+    document.getElementById('smtp-from').value = r.config.smtp_from || '';
+    // 密码不回填，用占位符提示
+    const pwdInput = document.getElementById('smtp-password');
+    if (r.config.has_password) {
+      pwdInput.placeholder = '••••••••（已保存，留空则不修改）';
+    } else {
+      pwdInput.placeholder = '邮箱授权码';
+    }
+  }
+}
+async function saveSmtpConfig() {
+  const data = {
+    admin_email: document.getElementById('smtp-email').value.trim(),
+    smtp_host: document.getElementById('smtp-host').value.trim(),
+    smtp_port: document.getElementById('smtp-port').value.trim(),
+    smtp_user: document.getElementById('smtp-user').value.trim(),
+    smtp_from: document.getElementById('smtp-from').value.trim(),
+    smtp_password: document.getElementById('smtp-password').value
+  };
+  if (!data.admin_email) { toast('请填写管理员邮箱', 'error'); return; }
+  if (!data.smtp_host || !data.smtp_user) { toast('请填写SMTP服务器和账号', 'error'); return; }
+  const r = await api('/smtp-config', 'POST', data);
+  if (r && r.ok) {
+    toast('邮箱配置已保存');
+    // 重新加载以更新密码占位符
+    loadSmtpConfig();
+  } else {
+    toast(r?.error || '保存失败', 'error');
+  }
+}
+async function testSmtp() {
+  const toEmail = document.getElementById('smtp-email').value.trim();
+  if (!toEmail) { toast('请先填写管理员邮箱', 'error'); return; }
+  toast('正在发送测试邮件...');
+  const r = await api('/smtp-test', 'POST', {to_email: toEmail});
+  if (r && r.ok) {
+    toast('测试邮件发送成功，请查收');
+  } else {
+    toast(r?.error || '发送失败', 'error');
+  }
+}
+
+// ========== Init ==========
+loadDashboard();
+</script>
+</body>
+</html>

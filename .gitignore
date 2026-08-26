@@ -1,0 +1,89 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+
+# Env & secrets
+.env
+.env.local
+config.local.yaml
+
+# Database
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+data/
+
+# Browser profiles & automation
+browser_profile/
+browser_profiles/
+profile*/
+*.profile
+
+# Deployment scripts with credentials
+debug_session.py
+fix_server.py
+fix_nginx.py
+deploy_update.py
+verify_server.py
+full_reset.py
+paramiko_reset.py
+import_req_to_ima.py
+remote_reset.py
+server_reset.py
+clean_kb.py
+clean_lifestyle_topics.py
+clean_mock_dms.py
+clean_old_topics.py
+clear_and_regen.py
+fix_topics.py
+get_content.py
+get_publish_data.py
+get_ready.py
+insert_topics.py
+regen_content.py
+run_collector.py
+run_full.py
+run_step2.py
+run_step3.py
+update_db.py
+make_image.py
+remove_watermark.py
+test_interaction.py
+test_pipeline.py
+list_kb.py
+deploy/
+output/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Virtual env
+venv/
+.venv/
+env/
+ENV/
+
+# Temp
+*.tmp
+*.temp
+.cache/

@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登录 - 内容运营工作台</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a1033 0%, #2d1b69 30%, #4a2c9a 60%, #6C5CE7 100%);
+    color: #fff;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* 背景装饰光斑 */
+  .bg-decoration {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.5;
+    z-index: 0;
+  }
+  .bg-decoration.d1 {
+    width: 500px; height: 500px;
+    background: #8B7CFE;
+    top: -150px; right: -100px;
+    animation: float1 8s ease-in-out infinite;
+  }
+  .bg-decoration.d2 {
+    width: 400px; height: 400px;
+    background: #A855F7;
+    bottom: -100px; left: -80px;
+    animation: float2 10s ease-in-out infinite;
+  }
+  .bg-decoration.d3 {
+    width: 300px; height: 300px;
+    background: #6366F1;
+    top: 40%; left: 60%;
+    animation: float3 12s ease-in-out infinite;
+  }
+  @keyframes float1 {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(-30px, 30px); }
+  }
+  @keyframes float2 {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(40px, -20px); }
+  }
+  @keyframes float3 {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(-20px, -40px); }
+  }
+
+  /* 网格背景 */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: 
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 50px 50px;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* 主容器 */
+  .container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 玻璃卡片 */
+  .glass-card {
+    width: 100%;
+    max-width: 440px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 24px;
+    padding: 48px 40px;
+    box-shadow: 
+      0 8px 32px rgba(0, 0, 0, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    position: relative;
+  }
+
+  /* Logo区域 */
+  .logo-section {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .logo-icon {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 20px;
+    background: linear-gradient(135deg, #8B7CFE, #A855F7);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    box-shadow: 0 4px 20px rgba(139, 124, 254, 0.4);
+    position: relative;
+  }
+  .logo-icon::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.3), transparent);
+    z-index: -1;
+  }
+  .logo-section h1 {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #fff, rgba(255,255,255,0.8));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 0.5px;
+  }
+  .logo-section p {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.6);
+    line-height: 1.6;
+  }
+
+  /* 表单标题 */
+  .form-title {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .form-subtitle {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.55);
+    margin-bottom: 28px;
+  }
+
+  /* 表单组 */
+  .form-group {
+    margin-bottom: 18px;
+  }
+  .form-label {
+    display: block;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.75);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .input-wrap {
+    position: relative;
+  }
+  .input-wrap input {
+    width: 100%;
+    padding: 13px 16px 13px 46px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    font-size: 14px;
+    color: #fff;
+    outline: none;
+    transition: all 0.25s ease;
+  }
+  .input-wrap input:focus {
+    border-color: rgba(139, 124, 254, 0.6);
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 0 0 3px rgba(139, 124, 254, 0.15);
+  }
+  .input-wrap input::placeholder {
+    color: rgba(255, 255, 255, 0.35);
+  }
+  .input-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 16px;
+  }
+  .input-wrap input:focus + .input-icon {
+    color: #8B7CFE;
+  }
+
+  /* 验证码输入带按钮 */
+  .input-with-btn {
+    display: flex;
+    gap: 10px;
+  }
+  .input-with-btn .input-wrap {
+    flex: 1;
+  }
+  .code-btn {
+    padding: 0 18px;
+    background: rgba(139, 124, 254, 0.2);
+    color: #B8A9FF;
+    border: 1px solid rgba(139, 124, 254, 0.3);
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.25s ease;
+  }
+  .code-btn:hover:not(:disabled) {
+    background: rgba(139, 124, 254, 0.3);
+    border-color: rgba(139, 124, 254, 0.5);
+  }
+  .code-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* 表单行 */
+  .form-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 26px;
+    font-size: 13px;
+  }
+  .remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255, 255, 255, 0.65);
+    cursor: pointer;
+    user-select: none;
+  }
+  .remember input {
+    accent-color: #8B7CFE;
+    width: 16px;
+    height: 16px;
+  }
+  .forgot-link {
+    color: #B8A9FF;
+    cursor: pointer;
+    transition: color 0.2s;
+    font-weight: 500;
+  }
+  .forgot-link:hover {
+    color: #fff;
+  }
+
+  /* 主按钮 */
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #8B7CFE 0%, #A855F7 100%);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 20px rgba(139, 124, 254, 0.4);
+    letter-spacing: 1px;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 28px rgba(139, 124, 254, 0.55);
+  }
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+  .btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* 消息提示 */
+  .alert {
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: none;
+    backdrop-filter: blur(10px);
+  }
+  .alert.error {
+    background: rgba(239, 68, 68, 0.15);
+    color: #FCA5A5;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+  }
+  .alert.success {
+    background: rgba(34, 197, 94, 0.15);
+    color: #86EFAC;
+    border: 1px solid rgba(34, 197, 94, 0.3);
+  }
+  .alert.show { display: block; }
+
+  /* 面板切换 */
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 步骤指示器 */
+  .steps {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .step {
+    flex: 1;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+    transition: all 0.3s ease;
+  }
+  .step.active {
+    background: linear-gradient(90deg, #8B7CFE, #A855F7);
+  }
+
+  /* 返回链接 */
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 13px;
+    cursor: pointer;
+    margin-bottom: 20px;
+    transition: color 0.2s;
+  }
+  .back-link:hover {
+    color: #B8A9FF;
+  }
+
+  /* 邮箱提示 */
+  .email-hint {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.5);
+    margin-top: 8px;
+  }
+  .email-hint span {
+    color: #B8A9FF;
+    font-weight: 500;
+  }
+
+  /* 底部版权 */
+  .footer {
+    text-align: center;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.35);
+    margin-top: 32px;
+  }
+
+  /* 抖动动画 */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+  .shake { animation: shake 0.3s ease; }
+
+  /* 响应式 */
+  @media (max-width: 480px) {
+    .glass-card {
+      padding: 36px 24px;
+      border-radius: 20px;
+    }
+    .logo-section h1 {
+      font-size: 22px;
+    }
+  }
+</style>
+</head>
+<body>
+  <!-- 背景装饰 -->
+  <div class="bg-decoration d1"></div>
+  <div class="bg-decoration d2"></div>
+  <div class="bg-decoration d3"></div>
+
+  <div class="container">
+    <div class="glass-card">
+      <!-- Logo -->
+      <div class="logo-section">
+        <div class="logo-icon">🎬</div>
+        <h1>内容运营工作台</h1>
+        <p>AI 驱动的自媒体内容飞轮</p>
+      </div>
+
+      <!-- 登录面板 -->
+      <div class="panel active" id="panel-login">
+        <h2 class="form-title">欢迎回来</h2>
+        <p class="form-subtitle">登录您的账号继续使用</p>
+
+        <div class="alert error" id="login-error"></div>
+
+        <form onsubmit="return doLogin(event)">
+          <div class="form-group">
+            <label class="form-label">用户名</label>
+            <div class="input-wrap">
+              <input type="text" id="login-username" placeholder="请输入用户名" autocomplete="username" required>
+              <span class="input-icon">👤</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">密码</label>
+            <div class="input-wrap">
+              <input type="password" id="login-password" placeholder="请输入密码" autocomplete="current-password" required>
+              <span class="input-icon">🔒</span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label class="remember">
+              <input type="checkbox" id="remember" checked> 记住我
+            </label>
+            <a class="forgot-link" onclick="showPanel('forgot-email')">忘记密码？</a>
+          </div>
+
+          <button type="submit" class="btn-primary" id="btn-login">登 录</button>
+        </form>
+
+        <div class="footer">Content Workbench · v3.0</div>
+      </div>
+
+      <!-- 找回密码：输入邮箱 -->
+      <div class="panel" id="panel-forgot-email">
+        <div class="back-link" onclick="showPanel('login')">← 返回登录</div>
+
+        <h2 class="form-title">找回密码</h2>
+        <p class="form-subtitle">输入您绑定的邮箱地址</p>
+
+        <div class="alert error" id="forgot-error"></div>
+        <div class="alert success" id="forgot-success"></div>
+
+        <div class="form-group">
+          <label class="form-label">邮箱地址</label>
+          <div class="input-wrap">
+            <input type="email" id="forgot-email" placeholder="请输入绑定的邮箱">
+            <span class="input-icon">📧</span>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="sendCode()">发送验证码</button>
+
+        <div class="footer">验证码将发送至您的邮箱</div>
+      </div>
+
+      <!-- 找回密码：输入验证码和新密码 -->
+      <div class="panel" id="panel-forgot-reset">
+        <div class="back-link" onclick="showPanel('forgot-email')">← 返回</div>
+
+        <h2 class="form-title">重置密码</h2>
+        <p class="form-subtitle">输入验证码并设置新密码</p>
+
+        <div class="steps">
+          <div class="step active"></div>
+          <div class="step active"></div>
+        </div>
+
+        <div class="alert error" id="reset-error"></div>
+
+        <div class="form-group">
+          <label class="form-label">验证码</label>
+          <div class="input-with-btn">
+            <div class="input-wrap">
+              <input type="text" id="reset-code" placeholder="6位验证码" maxlength="6">
+              <span class="input-icon">🔢</span>
+            </div>
+            <button class="code-btn" id="btn-resend" onclick="resendCode()">重新发送</button>
+          </div>
+          <p class="email-hint">
+            验证码已发送至 <span id="sent-email"></span>
+          </p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">新密码</label>
+          <div class="input-wrap">
+            <input type="password" id="new-password" placeholder="至少6位">
+            <span class="input-icon">🔒</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">确认新密码</label>
+          <div class="input-wrap">
+            <input type="password" id="new-password2" placeholder="再次输入新密码">
+            <span class="input-icon">🔒</span>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="resetPassword()">确认重置</button>
+
+        <div class="footer">密码重置成功后请重新登录</div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+let currentEmail = '';
+let countdownTimer = null;
+
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  // 清除提示
+  document.querySelectorAll('.alert').forEach(a => a.classList.remove('show'));
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.classList.add('show');
+  el.classList.add('shake');
+  setTimeout(() => el.classList.remove('shake'), 300);
+}
+
+function showSuccess(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+// ===== 登录 =====
+function doLogin(e) {
+  e.preventDefault();
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  const btn = document.getElementById('btn-login');
+
+  if (!username || !password) {
+    showError('login-error', '请输入用户名和密码');
+    return false;
+  }
+
+  btn.disabled = true;
+  btn.textContent = '登录中...';
+  document.getElementById('login-error').classList.remove('show');
+
+  fetch('/api/login', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({username, password})
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.ok) {
+      window.location.href = '/';
+    } else {
+      showError('login-error', data.error || '登录失败');
+      btn.disabled = false;
+      btn.textContent = '登 录';
+    }
+  })
+  .catch(() => {
+    showError('login-error', '网络错误，请重试');
+    btn.disabled = false;
+    btn.textContent = '登 录';
+  });
+  return false;
+}
+
+// ===== 发送验证码 =====
+function sendCode() {
+  const email = document.getElementById('forgot-email').value.trim();
+  if (!email) {
+    showError('forgot-error', '请输入邮箱');
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showError('forgot-error', '请输入有效的邮箱地址');
+    return;
+  }
+
+  currentEmail = email;
+  document.getElementById('forgot-error').classList.remove('show');
+
+  const btn = document.querySelector('#panel-forgot-email .btn-primary');
+  btn.disabled = true;
+  btn.textContent = '发送中...';
+
+  fetch('/api/forgot/send-code', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({email})
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.ok) {
+      document.getElementById('sent-email').textContent = email;
+      showPanel('forgot-reset');
+      startCountdown();
+    } else {
+      showError('forgot-error', data.error || '发送失败');
+    }
+    btn.disabled = false;
+    btn.textContent = '发送验证码';
+  })
+  .catch(() => {
+    showError('forgot-error', '网络错误，请重试');
+    btn.disabled = false;
+    btn.textContent = '发送验证码';
+  });
+}
+
+function resendCode() {
+  if (!currentEmail) return;
+  fetch('/api/forgot/send-code', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({email: currentEmail})
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.ok) {
+      startCountdown();
+    } else {
+      showError('reset-error', data.error || '发送失败');
+    }
+  });
+}
+
+function startCountdown() {
+  const btn = document.getElementById('btn-resend');
+  let seconds = 60;
+  btn.disabled = true;
+  btn.textContent = `${seconds}s 后重发`;
+  if (countdownTimer) clearInterval(countdownTimer);
+  countdownTimer = setInterval(() => {
+    seconds--;
+    if (seconds <= 0) {
+      clearInterval(countdownTimer);
+      btn.disabled = false;
+      btn.textContent = '重新发送';
+    } else {
+      btn.textContent = `${seconds}s 后重发`;
+    }
+  }, 1000);
+}
+
+// ===== 重置密码 =====
+function resetPassword() {
+  const code = document.getElementById('reset-code').value.trim();
+  const pwd = document.getElementById('new-password').value;
+  const pwd2 = document.getElementById('new-password2').value;
+
+  if (!code || code.length !== 6) {
+    showError('reset-error', '请输入6位验证码');
+    return;
+  }
+  if (pwd.length < 6) {
+    showError('reset-error', '新密码至少6位');
+    return;
+  }
+  if (pwd !== pwd2) {
+    showError('reset-error', '两次输入的密码不一致');
+    return;
+  }
+
+  const btn = document.querySelector('#panel-forgot-reset .btn-primary');
+  btn.disabled = true;
+  btn.textContent = '重置中...';
+
+  fetch('/api/forgot/reset-by-email', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({email: currentEmail, code, new_password: pwd})
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.ok) {
+      btn.textContent = '重置成功！';
+      setTimeout(() => {
+        showPanel('login');
+        // 清空表单
+        document.getElementById('forgot-email').value = '';
+        document.getElementById('reset-code').value = '';
+        document.getElementById('new-password').value = '';
+        document.getElementById('new-password2').value = '';
+      }, 1500);
+    } else {
+      showError('reset-error', data.error || '重置失败');
+      btn.disabled = false;
+      btn.textContent = '确认重置';
+    }
+  })
+  .catch(() => {
+    showError('reset-error', '网络错误，请重试');
+    btn.disabled = false;
+    btn.textContent = '确认重置';
+  });
+}
+
+// 回车登录
+document.getElementById('login-password').addEventListener('keypress', e => {
+  if (e.key === 'Enter') doLogin(e);
+});
+</script>
+</body>
+</html>

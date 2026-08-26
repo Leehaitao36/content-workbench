@@ -1,0 +1,147 @@
+# ============================================
+# 内容自动化管线配置
+# ============================================
+
+# DeepSeek API (统一AI服务：选题、脚本、评论回复)
+ai:
+  api_key: "your-deepseek-api-key-here"
+  base_url: "https://api.deepseek.com/v1"
+  model: "deepseek-chat"
+  max_tokens: 4096
+  temperature: 0.8
+
+# 图片生成 API (SDXL/DALL-E)
+image_gen:
+  api_url: "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image"
+  default_size: "portrait_4_3"  # 小红书适用
+  sizes:
+    xiaohongshu: "portrait_4_3"
+    douyin: "portrait_16_9"
+
+# 视频生成 (可灵/其他, 可选)
+video_gen:
+  enabled: false
+  api_url: ""
+  api_key: ""
+  default_duration: 5
+
+# 浏览器自动化
+browser:
+  headless: false  # 发布时建议 false，便于观察
+  channel: "chrome"  # 使用已安装的 Chrome
+  user_data_dir: ""  # 留空则使用临时目录；填Chrome用户目录可复用登录态
+  slow_mo: 100  # 操作间隔ms
+  timeout: 30000
+
+# 平台配置
+platforms:
+  douyin:
+    name: "抖音"
+    enabled: true
+    creator_url: "https://creator.douyin.com/creator-micro/content/upload"
+    publish_type: "video"  # video | image
+    # 发布时间表
+    publish_times: ["12:00", "18:00", "21:00"]
+
+  xiaohongshu:
+    name: "小红书"
+    enabled: true
+    creator_url: "https://creator.xiaohongshu.com/publish/publish"
+    publish_type: "image"  # image | video
+    publish_times: ["12:00", "19:00", "22:00"]
+
+# 内容策略
+content_strategy:
+  # 账号定位（参考：金顺印刷-定制包装厂家）
+  persona: "包装印刷行业老板娘，25年包装经验，专注定制包装方案、礼盒设计和工厂实拍分享"
+  tone: "亲切、专业、实在、有温度"
+  # 参考账号
+  reference_account:
+    name: "金顺印刷-定制包装厂家"
+    platform: "douyin"
+    url: "https://www.douyin.com/user/金顺印刷"
+    followers: 50000
+    works: 1057
+    core_concept: "一站式包装定制方案"
+  # 自建术语体系（反复使用，占领品类）
+  own_terminology:
+    - term: "一秒成型"
+      definition: "折叠盒展开成型的动态展示，核心视觉钩子"
+    - term: "3天出样"
+      definition: "金顺包装的快速打样服务承诺"
+  # 选题方向关键词
+  keywords:
+    - "包装盒定制"
+    - "礼盒定制"
+    - "折叠盒"
+    - "天地盖礼盒"
+    - "深圳包装厂"
+    - "包装印刷"
+    - "出口包装"
+    - "节日礼盒"
+  # 选题类型与权重（基于金顺印刷账号数据优化）
+  topic_weights:
+    产品展示: 0.40
+    行业避坑: 0.20
+    工厂实力: 0.15
+    外贸出口: 0.10
+    节日营销: 0.10
+    工厂日常: 0.05
+  # 每日发布数量
+  daily_publish_count: 2
+  # 内容类型偏好
+  content_types:
+    - "产品展示"
+    - "行业避坑"
+    - "工厂实力"
+    - "节日营销"
+  # 标题风格（参考金顺印刷爆款公式）
+  title_styles:
+    - "同样都是{产品}，为什么有的卖{低价}有的卖{高价}？"
+    - "{产品}这{数字}个坑，{百分比}的人都踩过！"
+    - "{产品}还能这样设计？{亮点}让客户{体验}"
+    - "{产品}一秒成型，{卖点}省{利益}"
+    - "做了{年数}年{行业}，告诉你{真相}"
+    - "{产品}打样，{数字}天出样不是梦"
+  # 视频结构（6镜头制，参考金顺印刷爆款）
+  chapter_structure:
+    - { time: "0-3s", name: "开场钩子", desc: "动态展示或疑问句抓注意力" }
+    - { time: "3-15s", name: "产品拆解", desc: "展示细节/工艺/材质差异" }
+    - { time: "15-25s", name: "动态演示", desc: "折叠/展开/抽拉/滑落动态变化" }
+    - { time: "25-35s", name: "人设背书", desc: "龙姐出镜口播，行业经验背书" }
+    - { time: "35-42s", name: "工厂实力", desc: "产线/车间/出货场景" }
+    - { time: "42-45s", name: "引导转化", desc: "定制找金顺+核心卖点" }
+
+# 数据追踪
+metrics:
+  # 采集时间点（发布后）
+  check_intervals: ["1h", "6h", "24h", "3d", "7d"]
+  # 指标
+  track: ["views", "likes", "comments", "shares", "collects"]
+
+# 互动管理
+interaction:
+  # 评论检查间隔
+  comment_check_interval: "2h"
+  # AI自动回复
+  auto_reply:
+    enabled: true
+    require_approval: true  # true=AI生成回复后需人工确认; false=直接发送
+    max_replies_per_post: 10
+  # 私信
+  dm_check_interval: "4h"
+  auto_dm_reply:
+    enabled: true
+    require_approval: true
+
+# 数据库
+database:
+  path: "data/content.db"
+
+# 调度器
+scheduler:
+  timezone: "Asia/Shanghai"
+  # 选题生成时间（每天凌晨生成当日选题）
+  topic_planning_time: "08:00"
+  # 内容生成时间（上午生成内容，下午/晚上发布）
+  content_generation_time: "09:00"
